@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#070d1a" />
+    <title>VERICAS — AntiFraud</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="VERICAS главная">
+          <span class="brand-mark">V</span>
+          <span class="brand-copy">
+            <strong>VERICAS</strong>
+            <small>RISK INTELLIGENCE</small>
+          </span>
+        </a>
+
+        <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+        <nav class="navigation" aria-label="Основная навигация">
+          <button class="nav-link active" data-view="overview">
+            <span class="nav-icon">◫</span> Обзор
+          </button>
+          <button class="nav-link" data-view="transactions">
+            <span class="nav-icon">⌕</span> Транзакции
+            <span class="nav-count" id="review-count">—</span>
+          </button>
+          <button class="nav-link" data-view="models">
+            <span class="nav-icon">⌘</span> ML-модели
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="system-card">
+            <span class="system-dot"></span>
+            <div>
+              <strong>Система активна</strong>
+              <small>Анализ по последним данным</small>
+            </div>
+          </div>
+          <div class="sidebar-foot">VERICAS <span>·</span> ANTIFRAUD v1.0</div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs">AntiFraud <span>/</span> <strong id="crumb">Обзор</strong></div>
+          <div class="topbar-actions">
+            <span class="live-status"><span class="system-dot"></span> LIVE</span>
+            <button class="icon-button" id="refresh-button" aria-label="Обновить данные" title="Обновить данные">↻</button>
+            <div class="user-avatar" aria-label="Аналитик">A</div>
+          </div>
+        </header>
+
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow">SECURITY OPERATIONS CENTER</div>
+            <h1 id="page-title">Обзор системы</h1>
+            <p id="page-subtitle">Мониторинг всех транзакций и сигналов риска.</p>
+          </div>
+          <div class="updated-label"><span class="system-dot"></span><span id="updated-at">Загрузка данных…</span></div>
+        </section>
+
+        <div class="notice error-notice" id="load-error" role="alert" hidden></div>
+
+        <section class="view-panel active" id="view-overview">
+          <div class="metric-grid">
+            <article class="metric-card">
+              <div class="metric-top"><span>Всего транзакций</span><span class="metric-icon blue">▤</span></div>
+              <div class="metric-value" id="metric-total">—</div>
+              <div class="metric-foot">обработано системой</div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>Отмечено системой</span><span class="metric-icon red">⌁</span></div>
+              <div class="metric-value" id="metric-flagged">—</div>
+              <div class="metric-foot"><span class="text-red" id="metric-rate">—</span> от общего числа</div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>ML-аномалии</span><span class="metric-icon amber">◷</span></div>
+              <div class="metric-value" id="metric-ml">—</div>
+              <div class="metric-foot">согласие минимум двух моделей</div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>Модели в ансамбле</span><span class="metric-icon violet">⌘</span></div>
+              <div class="metric-value">03</div>
+              <div class="metric-foot">Isolation Forest · LOF · SVM</div>
+            </article>
+          </div>
+
+          <div class="content-grid overview-grid">
+            <article class="panel risk-panel">
+              <div class="panel-heading">
+                <div><h2>Уровни риска</h2><p>Распределение операций из списка проверки</p></div>
+                <span class="panel-tag">REVIEW</span>
+              </div>
+              <div id="risk-chart" class="bar-chart"></div>
+              <div class="chart-foot">Распределение рассчитано по всей базе транзакций.</div>
+            </article>
+            <article class="panel model-panel">
+              <div class="panel-heading">
+                <div><h2>Согласие моделей</h2><p>Количество ML-сигналов на операцию</p></div>
+                <span class="panel-tag blue-tag">ENSEMBLE</span>
+              </div>
+              <div id="consensus-chart" class="consensus-chart"></div>
+              <div class="model-legend">
+                <span><i class="legend-dot blue-dot"></i>Isolation Forest</span>
+                <span><i class="legend-dot cyan-dot"></i>LOF</span>
+                <span><i class="legend-dot violet-dot"></i>One-Class SVM</span>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel recent-panel">
+            <div class="panel-heading">
+              <div><h2>Приоритетные операции</h2><p>Самые высокие оценки риска для проверки</p></div>
+              <button class="text-button" data-open-view="transactions">Все транзакции <span>→</span></button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID операции</th><th>Тип</th><th>Сумма</th><th>Risk score</th><th>Уровень</th><th>Сигналы ML</th></tr></thead>
+                <tbody id="recent-table"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="view-panel" id="view-transactions">
+          <article class="panel transactions-panel">
+            <div class="panel-heading transaction-heading">
+              <div><h2>Все транзакции</h2><p>Полная база с оценками риска и сигналами ML</p></div>
+              <a class="download-button" href="/all_transaction_results.csv" download>↓ Скачать полный CSV</a>
+            </div>
+            <div class="filters">
+              <label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Поиск по любым данным транзакции…" /></label>
+              <select id="risk-filter" aria-label="Фильтр по уровню риска">
+                <option value="">Все уровни риска</option>
+                <option value="Подозрительный">Подозрительный</option>
+                <option value="Простой">Средний</option>
+                <option value="Лёгкий">Низкий</option>
+              </select>
+              <select id="type-filter" aria-label="Фильтр по типу операции">
+                <option value="">Все типы</option>
+                <option value="payment">Платёж</option>
+                <option value="p2p">Перевод P2P</option>
+              </select>
+              <select id="status-filter" aria-label="Фильтр по статусу">
+                <option value="">Все статусы</option>
+                <option value="success">Успешные</option>
+                <option value="failed">Отклонённые</option>
+              </select>
+              <select id="model-filter" aria-label="Фильтр по числу голосов ML-моделей">
+                <option value="">Любое согласие ML</option>
+                <option value="0">0 из 3 моделей</option>
+                <option value="1">1 из 3 моделей</option>
+                <option value="2">2 из 3 моделей</option>
+                <option value="3">3 из 3 моделей</option>
+              </select>
+            </div>
+            <div class="table-wrap transaction-table-wrap">
+              <table class="all-transactions-table">
+                <thead><tr><th>ID операции</th><th>Дата и время</th><th>Клиент</th><th>Тип</th><th>Сумма</th><th>Статус</th><th>Risk score</th><th>Уровень</th><th>Голоса ML</th><th></th></tr></thead>
+                <tbody id="transactions-table"></tbody>
+              </table>
+              <div class="empty-state" id="empty-state" hidden>Транзакции по выбранным фильтрам не найдены.</div>
+            </div>
+            <div class="pagination">
+              <span id="page-summary">—</span>
+              <div><button class="page-button" id="prev-page" aria-label="Предыдущая страница">←</button><button class="page-button" id="next-page" aria-label="Следующая страница">→</button></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="view-panel" id="view-models">
+          <div class="model-intro panel">
+            <div class="model-orbit"><span>ML</span><i></i><i></i><i></i></div>
+            <div>
+              <div class="eyebrow">ENSEMBLE ANOMALY DETECTION</div>
+              <h2>Три модели. Один сигнал риска.</h2>
+              <p>Операция получает ML-сигнал, когда аномалию подтверждают минимум две модели. Модели помогают приоритизировать проверку и не подтверждают мошенничество сами по себе.</p>
+            </div>
+          </div>
+          <div class="model-cards">
+            <article class="panel model-detail"><span class="model-number">01</span><span class="metric-icon blue">◈</span><h2>Isolation Forest</h2><p>Изолирует записи с необычными сочетаниями признаков: суммы, времени, частоты и профиля операции.</p><div class="model-chip">ОБЩИЕ АНОМАЛИИ</div></article>
+            <article class="panel model-detail"><span class="model-number">02</span><span class="metric-icon cyan">⌖</span><h2>Local Outlier Factor</h2><p>Сравнивает операцию с локально похожими записями и ищет отклонения от ближайшего окружения.</p><div class="model-chip">ЛОКАЛЬНЫЕ ОТКЛОНЕНИЯ</div></article>
+            <article class="panel model-detail"><span class="model-number">03</span><span class="metric-icon violet">⌘</span><h2>One-Class SVM</h2><p>Определяет записи, которые выходят за границу типичного поведения в пространстве признаков.</p><div class="model-chip">ГРАНИЦА НОРМЫ</div></article>
+          </div>
+          <article class="panel consensus-panel"><div class="panel-heading"><div><h2>Распределение голосов моделей</h2><p>Показатель рассчитан по всей базе транзакций</p></div></div><div id="consensus-detail" class="consensus-detail"></div></article>
+        </section>
+
+        <footer class="page-footer"><span>VERICAS AntiFraud</span><span>Алгоритмический сигнал требует проверки аналитиком.</span></footer>
+      </main>
+    </div>
+
+    <dialog id="transaction-dialog" class="detail-dialog">
+      <div class="dialog-top"><span class="panel-tag">КАРТОЧКА ОПЕРАЦИИ</span><button id="close-dialog" class="icon-button" aria-label="Закрыть">×</button></div>
+      <h2 id="dialog-title">Транзакция</h2>
+      <div id="dialog-content" class="detail-content"></div>
+    </dialog>
+  </body>
+</html>
